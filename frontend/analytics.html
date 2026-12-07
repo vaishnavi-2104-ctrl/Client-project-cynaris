@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytics — ShopSmart Retail</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fas fa-brain"></i></div>
+        <div class="logo-text"><span class="logo-main">ShopSmart</span><span class="logo-sub">Retail AI</span></div>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="/dashboard" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+      <a href="/prediction" class="nav-item"><i class="fas fa-magic"></i><span>Predict Category</span></a>
+      <a href="/analytics" class="nav-item active"><i class="fas fa-chart-bar"></i><span>Analytics</span></a>
+      <div class="nav-section-label">Data</div>
+      <a href="/dataset" class="nav-item"><i class="fas fa-database"></i><span>Dataset Manager</span></a>
+      <a href="/history" class="nav-item"><i class="fas fa-history"></i><span>Prediction History</span></a>
+      <a href="/data-quality" class="nav-item"><i class="fas fa-shield-alt"></i><span>Data Quality</span></a>
+      <div class="nav-section-label">Model</div>
+      <a href="/model-management" class="nav-item"><i class="fas fa-cogs"></i><span>Model Management</span></a>
+      <div class="nav-section-label">Reports</div>
+      <a href="/reports" class="nav-item"><i class="fas fa-file-alt"></i><span>Reports</span></a>
+      <a href="/export-center" class="nav-item"><i class="fas fa-download"></i><span>Export Center</span></a>
+      <a href="/comparison" class="nav-item"><i class="fas fa-columns"></i><span>Compare Products</span></a>
+      <div class="nav-section-label">System</div>
+      <a href="/notifications" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+      <a href="/audit-log" class="nav-item"><i class="fas fa-clipboard-list"></i><span>Audit Log</span></a>
+      <a href="/settings" class="nav-item"><i class="fas fa-sliders-h"></i><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i><span>Dark Mode</span></button>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+        <div class="page-title"><h1>Analytics</h1><span class="breadcrumb">Home / Analytics</span></div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-icon" onclick="refreshAnalytics()" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+        <button class="btn-icon" onclick="window.location.href='/notifications'" style="position:relative" title="Notifications"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;align-items:center;justify-content:center;font-weight:700">0</span></button>
+        <div class="user-avatar"><i class="fas fa-user"></i></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Model Metric KPIs -->
+      <div class="kpi-grid" id="analyticsKpis">
+        <div class="kpi-card kpi-blue"><div class="kpi-icon"><i class="fas fa-bullseye"></i></div><div class="kpi-body"><div class="kpi-label">Accuracy</div><div class="kpi-value" id="aAccuracy">—</div></div></div>
+        <div class="kpi-card kpi-green"><div class="kpi-icon"><i class="fas fa-crosshairs"></i></div><div class="kpi-body"><div class="kpi-label">Precision</div><div class="kpi-value" id="aPrecision">—</div></div></div>
+        <div class="kpi-card kpi-purple"><div class="kpi-icon"><i class="fas fa-redo"></i></div><div class="kpi-body"><div class="kpi-label">Recall</div><div class="kpi-value" id="aRecall">—</div></div></div>
+        <div class="kpi-card kpi-orange"><div class="kpi-icon"><i class="fas fa-award"></i></div><div class="kpi-body"><div class="kpi-label">F1 Score</div><div class="kpi-value" id="aF1">—</div></div></div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="charts-row">
+        <div class="chart-card chart-lg">
+          <div class="chart-header"><h3>Model Comparison</h3><span class="chart-badge">NB vs LR</span></div>
+          <div class="chart-body"><canvas id="modelCompareChart" height="280"></canvas></div>
+        </div>
+        <div class="chart-card chart-sm">
+          <div class="chart-header"><h3>Precision vs Recall</h3><span class="chart-badge">By Category</span></div>
+          <div class="chart-body"><canvas id="prChart" height="280"></canvas></div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card chart-lg">
+          <div class="chart-header"><h3>Per-Category F1 Score</h3><span class="chart-badge">All Categories</span></div>
+          <div class="chart-body"><canvas id="f1Chart" height="300"></canvas></div>
+        </div>
+        <div class="chart-card chart-sm">
+          <div class="chart-header"><h3>Prediction Distribution</h3><span class="chart-badge">By Category</span></div>
+          <div class="chart-body"><canvas id="predDistChart" height="300"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Confusion Matrix -->
+      <div class="chart-card chart-full">
+        <div class="chart-header">
+          <h3>Confusion Matrix</h3>
+          <span class="chart-badge">Normalized</span>
+          <div style="margin-left:auto">
+            <button class="btn btn-sm btn-outline" onclick="loadConfusionMatrix()"><i class="fas fa-sync-alt"></i> Reload</button>
+          </div>
+        </div>
+        <div class="conf-matrix-wrap" id="confMatrixWrap">
+          <div class="conf-matrix-placeholder" id="confMatrixPlaceholder">
+            <i class="fas fa-th"></i>
+            <p>Train the model to generate the confusion matrix.</p>
+            <a href="/model-management" class="btn btn-sm btn-primary">Train Model</a>
+          </div>
+          <img id="confMatrixImg" src="" alt="Confusion Matrix" style="display:none;max-width:100%;border-radius:12px;" />
+        </div>
+      </div>
+
+      <!-- Per-Category Performance Table -->
+      <div class="table-card">
+        <div class="table-header"><h3>Per-Category Performance</h3><span class="chart-badge">Detailed Metrics</span></div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Precision</th><th>Recall</th><th>F1 Score</th><th>Support</th><th>Grade</th></tr></thead>
+            <tbody id="perCatTable"><tr><td colspan="6" class="loading-row"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Version History -->
+      <div class="table-card">
+        <div class="table-header"><h3>Model Training History</h3></div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Version</th><th>Algorithm</th><th>Accuracy</th><th>F1 Score</th><th>Trained At</th></tr></thead>
+            <tbody id="versionHistoryTable"><tr><td colspan="5" class="loading-row"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/analytics.js"></script>
+  <script>
+    async function loadNotifCount(){try{const r=await fetch('/api/notifications/unread-count');const d=await r.json();if(d.success){const b=document.getElementById('notifBadge');if(d.count>0){b.style.display='flex';b.textContent=d.count>99?'99+':d.count;}else{b.style.display='none';}}}catch(e){}}
+    loadNotifCount();setInterval(loadNotifCount,30000);
+  </script>
+</body>
+</html>

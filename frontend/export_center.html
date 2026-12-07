@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Export Center — ShopSmart Retail</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .export-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-bottom:2rem}
+    .export-card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:1.5rem;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.8rem;transition:all .2s;position:relative;overflow:hidden}
+    .export-card:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+    .export-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+    .export-card.type-csv::before{background:#22c55e}
+    .export-card.type-json::before{background:#6366f1}
+    .export-card.type-excel::before{background:#f59e0b}
+    .export-card.type-report::before{background:#ef4444}
+    .export-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+    .ei-csv{background:rgba(34,197,94,.12);color:#22c55e}
+    .ei-json{background:rgba(99,102,241,.12);color:#6366f1}
+    .ei-excel{background:rgba(245,158,11,.12);color:#f59e0b}
+    .ei-report{background:rgba(239,68,68,.12);color:#ef4444}
+    .export-title{font-size:.95rem;font-weight:700;color:var(--text-primary)}
+    .export-desc{font-size:.78rem;color:var(--text-secondary);line-height:1.4}
+    .export-meta{font-size:.75rem;color:var(--text-secondary);padding:.3rem .8rem;background:var(--bg-secondary);border-radius:20px}
+    .dl-btn{width:100%;padding:.6rem;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:.85rem;transition:all .2s;margin-top:.3rem}
+    .dl-btn:hover{filter:brightness(1.1)}
+    .dl-btn.csv{background:rgba(34,197,94,.12);color:#22c55e}
+    .dl-btn.csv:hover{background:#22c55e;color:#fff}
+    .dl-btn.json{background:rgba(99,102,241,.12);color:#6366f1}
+    .dl-btn.json:hover{background:#6366f1;color:#fff}
+    .dl-btn.excel{background:rgba(245,158,11,.12);color:#f59e0b}
+    .dl-btn.excel:hover{background:#f59e0b;color:#fff}
+    .dl-btn.report{background:rgba(239,68,68,.12);color:#ef4444}
+    .dl-btn.report:hover{background:#ef4444;color:#fff}
+    .dl-btn:disabled{opacity:.5;cursor:not-allowed}
+    .history-section{background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:1.5rem}
+    .history-section h3{font-size:.95rem;font-weight:600;color:var(--text-primary);margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem}
+    .history-section h3 i{color:var(--primary)}
+    .status-pill{padding:.22rem .7rem;border-radius:20px;font-size:.72rem;font-weight:600}
+    .status-completed{background:rgba(34,197,94,.12);color:#22c55e}
+    .status-failed{background:rgba(239,68,68,.12);color:#ef4444}
+    .status-pending{background:rgba(245,158,11,.12);color:#f59e0b}
+    @media(max-width:900px){.export-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:600px){.export-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"><div class="logo-icon"><i class="fas fa-brain"></i></div><div class="logo-text"><span class="logo-main">ShopSmart</span><span class="logo-sub">Retail AI</span></div></div>
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="/dashboard" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+      <a href="/prediction" class="nav-item"><i class="fas fa-magic"></i><span>Predict Category</span></a>
+      <a href="/analytics" class="nav-item"><i class="fas fa-chart-bar"></i><span>Analytics</span></a>
+      <div class="nav-section-label">Data</div>
+      <a href="/dataset" class="nav-item"><i class="fas fa-database"></i><span>Dataset Manager</span></a>
+      <a href="/history" class="nav-item"><i class="fas fa-history"></i><span>Prediction History</span></a>
+      <a href="/data-quality" class="nav-item"><i class="fas fa-shield-alt"></i><span>Data Quality</span></a>
+      <div class="nav-section-label">Model</div>
+      <a href="/model-management" class="nav-item"><i class="fas fa-cogs"></i><span>Model Management</span></a>
+      <div class="nav-section-label">Reports</div>
+      <a href="/reports" class="nav-item"><i class="fas fa-file-alt"></i><span>Reports</span></a>
+      <a href="/export-center" class="nav-item active"><i class="fas fa-download"></i><span>Export Center</span></a>
+      <a href="/comparison" class="nav-item"><i class="fas fa-columns"></i><span>Compare Products</span></a>
+      <div class="nav-section-label">System</div>
+      <a href="/notifications" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+      <a href="/audit-log" class="nav-item"><i class="fas fa-clipboard-list"></i><span>Audit Log</span></a>
+      <a href="/settings" class="nav-item"><i class="fas fa-sliders-h"></i><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-footer"><button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i><span>Dark Mode</span></button></div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left"><button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button><div class="page-title"><h1>Export Center</h1><span class="breadcrumb">Reports / Export Center</span></div></div>
+      <div class="topbar-right">
+        <button class="btn-icon" onclick="window.location.href='/notifications'" style="position:relative">
+          <i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge" style="display:none">0</span>
+        </button>
+        <div class="user-avatar"><i class="fas fa-user"></i></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <p style="color:var(--text-secondary);margin-bottom:1.5rem;font-size:.9rem">Download your data fresh from the database. Click any card to export immediately.</p>
+
+      <div class="export-grid">
+        <div class="export-card type-csv">
+          <div class="export-icon ei-csv"><i class="fas fa-file-csv"></i></div>
+          <div class="export-title">Products CSV</div>
+          <div class="export-desc">All products — name, description, price, brand, category</div>
+          <div class="export-meta"><i class="fas fa-table"></i> CSV format</div>
+          <button class="dl-btn csv" id="btn_products_csv" onclick="doExport('products_csv',this,'csv')"><i class="fas fa-download"></i> Download CSV</button>
+        </div>
+        <div class="export-card type-csv">
+          <div class="export-icon ei-csv"><i class="fas fa-file-csv"></i></div>
+          <div class="export-title">Predictions CSV</div>
+          <div class="export-desc">All prediction history with confidence scores</div>
+          <div class="export-meta"><i class="fas fa-table"></i> CSV format</div>
+          <button class="dl-btn csv" id="btn_predictions_csv" onclick="doExport('predictions_csv',this,'csv')"><i class="fas fa-download"></i> Download CSV</button>
+        </div>
+        <div class="export-card type-json">
+          <div class="export-icon ei-json"><i class="fas fa-file-code"></i></div>
+          <div class="export-title">Products JSON</div>
+          <div class="export-desc">Products dataset in structured JSON format</div>
+          <div class="export-meta"><i class="fas fa-code"></i> JSON format</div>
+          <button class="dl-btn json" id="btn_products_json" onclick="doExport('products_json',this,'json')"><i class="fas fa-download"></i> Download JSON</button>
+        </div>
+        <div class="export-card type-json">
+          <div class="export-icon ei-json"><i class="fas fa-file-code"></i></div>
+          <div class="export-title">Predictions JSON</div>
+          <div class="export-desc">Full prediction history with metadata in JSON</div>
+          <div class="export-meta"><i class="fas fa-code"></i> JSON format</div>
+          <button class="dl-btn json" id="btn_predictions_json" onclick="doExport('predictions_json',this,'json')"><i class="fas fa-download"></i> Download JSON</button>
+        </div>
+        <div class="export-card type-report">
+          <div class="export-icon ei-report"><i class="fas fa-brain"></i></div>
+          <div class="export-title">Model Report JSON</div>
+          <div class="export-desc">Model metrics, accuracy, feature importance report</div>
+          <div class="export-meta"><i class="fas fa-chart-bar"></i> JSON format</div>
+          <button class="dl-btn report" id="btn_model_report" onclick="doExport('model_report',this,'report')"><i class="fas fa-download"></i> Download JSON</button>
+        </div>
+        <div class="export-card type-excel">
+          <div class="export-icon ei-excel"><i class="fas fa-file-excel"></i></div>
+          <div class="export-title">Full Excel Export</div>
+          <div class="export-desc">All data in one Excel workbook — products, predictions, summary</div>
+          <div class="export-meta"><i class="fas fa-table"></i> Excel / CSV fallback</div>
+          <button class="dl-btn excel" id="btn_full_excel" onclick="doExport('full_excel',this,'excel')"><i class="fas fa-download"></i> Download Excel</button>
+        </div>
+      </div>
+
+      <div class="history-section">
+        <h3><i class="fas fa-history"></i> Recent Exports
+          <button onclick="loadHistory()" style="margin-left:auto;padding:.3rem .8rem;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text-secondary);cursor:pointer;font-size:.78rem"><i class="fas fa-sync-alt"></i></button>
+        </h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Type</th><th>Filename</th><th>Records</th><th>Format</th><th>Status</th><th>Created</th></tr></thead>
+            <tbody id="historyTable"><tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:2rem">No exports yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /* ── theme ── */
+    const html=document.documentElement,themeToggle=document.getElementById('themeToggle'),themeIcon=document.getElementById('themeIcon');
+    const st=localStorage.getItem('theme')||'light';html.setAttribute('data-theme',st);
+    if(st==='dark'){themeIcon.className='fas fa-sun';themeToggle.querySelector('span').textContent='Light Mode';}
+    themeToggle.addEventListener('click',()=>{const t=html.getAttribute('data-theme')==='dark'?'light':'dark';html.setAttribute('data-theme',t);localStorage.setItem('theme',t);themeIcon.className=t==='dark'?'fas fa-sun':'fas fa-moon';themeToggle.querySelector('span').textContent=t==='dark'?'Light Mode':'Dark Mode';});
+    document.getElementById('sidebarToggle').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('collapsed'));
+    document.getElementById('mobileMenuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
+
+    /* ── notif badge ── */
+    async function loadNotifCount(){try{const r=await fetch('/api/notifications/unread-count');const d=await r.json();if(d.success){const b=document.getElementById('notifBadge');b.textContent=d.count>99?'99+':d.count;b.style.display=d.count>0?'flex':'none';}}catch(e){}}
+    loadNotifCount();setInterval(loadNotifCount,30000);
+
+    const LABELS={products_csv:'Download CSV',predictions_csv:'Download CSV',products_json:'Download JSON',predictions_json:'Download JSON',model_report:'Download JSON',full_excel:'Download Excel'};
+
+    async function doExport(type,btn,style){
+      btn.disabled=true;
+      btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Exporting…';
+      window.open('/api/reports/export/'+type,'_blank');
+      setTimeout(()=>{
+        btn.disabled=false;
+        btn.innerHTML='<i class="fas fa-download"></i> '+(LABELS[type]||'Download');
+        loadHistory();
+      },1800);
+    }
+
+    async function loadHistory(){
+      try{
+        const r=await fetch('/api/reports/export-history');
+        const d=await r.json();
+        if(!d.success)return;
+        /* API returns: { success, data:{ exports:[...] } } */
+        const rows=(d.data||{}).exports||[];
+        document.getElementById('historyTable').innerHTML=rows.length?
+          rows.map(x=>`
+            <tr>
+              <td>${x.export_type}</td>
+              <td style="font-family:monospace;font-size:.78rem">${x.filename}</td>
+              <td>${(x.record_count||0).toLocaleString()}</td>
+              <td><span class="badge">${(x.format||'').toUpperCase()}</span></td>
+              <td><span class="status-pill status-${x.status||'completed'}">${x.status||'completed'}</span></td>
+              <td class="text-muted text-sm">${new Date(x.created_at).toLocaleString()}</td>
+            </tr>`).join('')
+          :'<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:1.5rem">No exports yet — click any Download button above</td></tr>';
+      }catch(e){}
+    }
+
+    loadHistory();
+  </script>
+</body>
+</html>

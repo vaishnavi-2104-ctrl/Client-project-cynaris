@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Model Management — ShopSmart Retail</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fas fa-brain"></i></div>
+        <div class="logo-text"><span class="logo-main">ShopSmart</span><span class="logo-sub">Retail AI</span></div>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="/dashboard" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+      <a href="/prediction" class="nav-item"><i class="fas fa-magic"></i><span>Predict Category</span></a>
+      <a href="/analytics" class="nav-item"><i class="fas fa-chart-bar"></i><span>Analytics</span></a>
+      <div class="nav-section-label">Data</div>
+      <a href="/dataset" class="nav-item"><i class="fas fa-database"></i><span>Dataset Manager</span></a>
+      <a href="/history" class="nav-item"><i class="fas fa-history"></i><span>Prediction History</span></a>
+      <div class="nav-section-label">Model</div>
+      <a href="/model-management" class="nav-item active"><i class="fas fa-cogs"></i><span>Model Management</span></a>
+      <div class="nav-section-label">Reports</div>
+      <a href="/reports" class="nav-item"><i class="fas fa-file-alt"></i><span>Reports</span></a>
+      <a href="/export-center" class="nav-item"><i class="fas fa-download"></i><span>Export Center</span></a>
+      <a href="/comparison" class="nav-item"><i class="fas fa-columns"></i><span>Compare Products</span></a>
+      <a href="/data-quality" class="nav-item"><i class="fas fa-shield-alt"></i><span>Data Quality</span></a>
+      <div class="nav-section-label">System</div>
+      <a href="/notifications" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+      <a href="/audit-log" class="nav-item"><i class="fas fa-clipboard-list"></i><span>Audit Log</span></a>
+      <a href="/settings" class="nav-item"><i class="fas fa-sliders-h"></i><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i><span>Dark Mode</span></button>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+        <div class="page-title"><h1>Model Management</h1><span class="breadcrumb">Home / Model Management</span></div>
+      </div>
+      <div class="topbar-right">
+        <div class="status-pill" id="trainingStatusPill" style="display:none"><i class="fas fa-circle pulse-dot pulse-orange"></i> Training...</div>
+        <button class="btn-icon" onclick="window.location.href='/notifications'" style="position:relative" title="Notifications"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;align-items:center;justify-content:center;font-weight:700">0</span></button>
+        <div class="user-avatar"><i class="fas fa-user"></i></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Current Model Info -->
+      <div class="model-info-grid">
+        <div class="model-info-card">
+          <div class="model-info-header">
+            <div class="model-status-badge" id="modelStatusBadge"><i class="fas fa-circle"></i> Active</div>
+            <h2 id="modelAlgorithmName">Model Not Trained</h2>
+            <div class="model-version-tag" id="modelVersionTag">—</div>
+          </div>
+          <div class="model-metrics-grid">
+            <div class="metric-box"><div class="metric-value" id="mm_accuracy">—</div><div class="metric-label">Accuracy</div></div>
+            <div class="metric-box"><div class="metric-value" id="mm_precision">—</div><div class="metric-label">Precision</div></div>
+            <div class="metric-box"><div class="metric-value" id="mm_recall">—</div><div class="metric-label">Recall</div></div>
+            <div class="metric-box"><div class="metric-value" id="mm_f1">—</div><div class="metric-label">F1 Score</div></div>
+          </div>
+          <div class="model-details-list" id="modelDetailsList">
+            <div class="model-detail-row"><span>Trained At</span><strong id="mm_trainedAt">—</strong></div>
+            <div class="model-detail-row"><span>Training Size</span><strong id="mm_trainSize">—</strong></div>
+            <div class="model-detail-row"><span>Categories</span><strong id="mm_numCats">—</strong></div>
+            <div class="model-detail-row"><span>TF-IDF Features</span><strong id="mm_tfidf">—</strong></div>
+          </div>
+        </div>
+
+        <!-- Training Panel -->
+        <div class="training-panel">
+          <h3><i class="fas fa-play-circle"></i> Train New Model</h3>
+          <p>Triggers full pipeline: preprocessing → TF-IDF → NB + LR training → best model selection → save artifacts.</p>
+
+          <div class="training-actions">
+            <button class="btn btn-primary btn-train" id="trainBtn" onclick="startTraining()">
+              <i class="fas fa-play"></i> Train New Model
+            </button>
+            <button class="btn btn-outline" onclick="loadModelInfo()"><i class="fas fa-sync-alt"></i> Refresh</button>
+            <button class="btn btn-outline" onclick="window.location.href='/analytics'"><i class="fas fa-chart-bar"></i> Compare Models</button>
+            <button class="btn btn-outline" onclick="evaluateModel()"><i class="fas fa-vial"></i> Evaluate</button>
+          </div>
+
+          <!-- Training Progress -->
+          <div class="training-progress-wrap" id="trainingProgressWrap" style="display:none">
+            <div class="training-stage" id="trainingStage">Initializing...</div>
+            <div class="progress-bar-track progress-lg">
+              <div class="progress-bar-fill progress-animated" id="trainingProgressFill" style="width:0%"></div>
+            </div>
+            <div class="training-pct" id="trainingPct">0%</div>
+            <div class="training-log" id="trainingLog"></div>
+          </div>
+
+          <!-- Training Result -->
+          <div class="training-result" id="trainingResult" style="display:none">
+            <div class="result-banner" id="resultBanner"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Model Comparison Chart -->
+      <div class="charts-row">
+        <div class="chart-card chart-lg">
+          <div class="chart-header"><h3>Algorithm Comparison</h3><span class="chart-badge">NB vs LR</span></div>
+          <div class="chart-body"><canvas id="mmCompareChart" height="260"></canvas></div>
+        </div>
+        <div class="chart-card chart-sm">
+          <div class="chart-header"><h3>Metric Radar</h3><span class="chart-badge">Best Model</span></div>
+          <div class="chart-body"><canvas id="radarChart" height="260"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Version History Table -->
+      <div class="table-card">
+        <div class="table-header"><h3>Version History</h3><span class="chart-badge" id="totalVersionsBadge">0 versions</span></div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Version</th><th>Algorithm</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1 Score</th><th>Training Size</th><th>Trained At</th><th>Status</th></tr></thead>
+            <tbody id="versionTable"><tr><td colspan="9" class="loading-row"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Category Tags -->
+      <div class="table-card">
+        <div class="table-header"><h3>Trained Categories</h3></div>
+        <div class="category-tags" id="categoryTags"><span class="loading-text">Loading...</span></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/js/model_management.js"></script>
+  <script>
+    async function loadNotifCount(){try{const r=await fetch('/api/notifications/unread-count');const d=await r.json();if(d.success){const b=document.getElementById('notifBadge');if(d.count>0){b.style.display='flex';b.textContent=d.count>99?'99+':d.count;}else{b.style.display='none';}}}catch(e){}}
+    loadNotifCount();setInterval(loadNotifCount,30000);
+  </script>
+</body>
+</html>

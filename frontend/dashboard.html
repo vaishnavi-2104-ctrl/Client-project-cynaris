@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — ShopSmart Retail</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fas fa-brain"></i></div>
+        <div class="logo-text"><span class="logo-main">ShopSmart</span><span class="logo-sub">Retail AI</span></div>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="/dashboard" class="nav-item active"><i class="fas fa-home"></i><span>Dashboard</span></a>
+      <a href="/prediction" class="nav-item"><i class="fas fa-magic"></i><span>Predict Category</span></a>
+      <a href="/analytics" class="nav-item"><i class="fas fa-chart-bar"></i><span>Analytics</span></a>
+      <div class="nav-section-label">Data</div>
+      <a href="/dataset" class="nav-item"><i class="fas fa-database"></i><span>Dataset Manager</span></a>
+      <a href="/history" class="nav-item"><i class="fas fa-history"></i><span>Prediction History</span></a>
+      <a href="/data-quality" class="nav-item"><i class="fas fa-shield-alt"></i><span>Data Quality</span></a>
+      <div class="nav-section-label">Model</div>
+      <a href="/model-management" class="nav-item"><i class="fas fa-cogs"></i><span>Model Management</span></a>
+      <div class="nav-section-label">Reports</div>
+      <a href="/reports" class="nav-item"><i class="fas fa-file-alt"></i><span>Reports</span></a>
+      <a href="/export-center" class="nav-item"><i class="fas fa-download"></i><span>Export Center</span></a>
+      <a href="/comparison" class="nav-item"><i class="fas fa-columns"></i><span>Compare Products</span></a>
+      <div class="nav-section-label">System</div>
+      <a href="/notifications" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+      <a href="/audit-log" class="nav-item"><i class="fas fa-clipboard-list"></i><span>Audit Log</span></a>
+      <a href="/settings" class="nav-item"><i class="fas fa-sliders-h"></i><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+        <i class="fas fa-moon" id="themeIcon"></i><span>Dark Mode</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-wrapper">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+        <div class="page-title"><h1>Dashboard</h1><span class="breadcrumb">Home / Dashboard</span></div>
+      </div>
+      <div class="topbar-right">
+        <div class="status-pill" id="modelStatusPill"><i class="fas fa-circle pulse-dot"></i> <span id="modelStatusText">Checking...</span></div>
+        <button class="btn-icon" onclick="refreshDashboard()" title="Refresh"><i class="fas fa-sync-alt" id="refreshIcon"></i></button>
+        <button class="btn-icon" onclick="window.location.href='/notifications'" style="position:relative" title="Notifications"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;align-items:center;justify-content:center;font-weight:700">0</span></button>
+        <div class="user-avatar"><i class="fas fa-user"></i></div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="content">
+      <!-- KPI Cards -->
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-icon"><i class="fas fa-box"></i></div>
+          <div class="kpi-body"><div class="kpi-label">Total Products</div><div class="kpi-value" id="totalProducts">—</div></div>
+          <div class="kpi-trend" id="trendProducts"></div>
+        </div>
+        <div class="kpi-card kpi-purple">
+          <div class="kpi-icon"><i class="fas fa-tags"></i></div>
+          <div class="kpi-body"><div class="kpi-label">Categories</div><div class="kpi-value" id="totalCategories">—</div></div>
+        </div>
+        <div class="kpi-card kpi-green">
+          <div class="kpi-icon"><i class="fas fa-chart-line"></i></div>
+          <div class="kpi-body"><div class="kpi-label">Model Accuracy</div><div class="kpi-value" id="modelAccuracy">—</div></div>
+          <div class="kpi-sub" id="modelVersion"></div>
+        </div>
+        <div class="kpi-card kpi-orange">
+          <div class="kpi-icon"><i class="fas fa-bolt"></i></div>
+          <div class="kpi-body"><div class="kpi-label">Total Predictions</div><div class="kpi-value" id="totalPredictions">—</div></div>
+        </div>
+        <div class="kpi-card kpi-teal">
+          <div class="kpi-icon"><i class="fas fa-check-circle"></i></div>
+          <div class="kpi-body"><div class="kpi-label">Avg. Confidence</div><div class="kpi-value" id="avgConfidence">—</div></div>
+        </div>
+        <div class="kpi-card kpi-pink">
+          <div class="kpi-icon"><i class="fas fa-code-branch"></i></div>
+          <div class="kpi-body"><div class="kpi-label">Model Version</div><div class="kpi-value" id="modelVersionKpi">—</div></div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <div class="chart-card chart-lg">
+          <div class="chart-header"><h3>Category Distribution</h3><span class="chart-badge">Products</span></div>
+          <div class="chart-body"><canvas id="categoryChart" height="280"></canvas></div>
+        </div>
+        <div class="chart-card chart-sm">
+          <div class="chart-header"><h3>Model Performance</h3><span class="chart-badge">Metrics</span></div>
+          <div class="chart-body"><canvas id="performanceChart" height="280"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Activity + Recent Predictions -->
+      <div class="charts-row">
+        <div class="chart-card chart-lg">
+          <div class="chart-header"><h3>Prediction Activity</h3><span class="chart-badge">Last 30 Days</span></div>
+          <div class="chart-body"><canvas id="activityChart" height="220"></canvas></div>
+        </div>
+        <div class="chart-card chart-sm">
+          <div class="chart-header"><h3>Predictions by Category</h3><span class="chart-badge">Distribution</span></div>
+          <div class="chart-body"><canvas id="predCatChart" height="220"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Recent Predictions Table -->
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Recent Predictions</h3>
+          <a href="/history" class="btn-link">View All <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Product Title</th><th>Predicted Category</th><th>Confidence</th><th>Timestamp</th></tr></thead>
+            <tbody id="recentPredTable"><tr><td colspan="4" class="loading-row"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <h3>Quick Actions</h3>
+        <div class="action-grid">
+          <a href="/prediction" class="action-btn action-primary"><i class="fas fa-magic"></i><span>New Prediction</span></a>
+          <a href="/dataset" class="action-btn action-secondary"><i class="fas fa-upload"></i><span>Upload Dataset</span></a>
+          <a href="/model-management" class="action-btn action-success"><i class="fas fa-play"></i><span>Train Model</span></a>
+          <a href="/analytics" class="action-btn action-info"><i class="fas fa-chart-bar"></i><span>View Analytics</span></a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/dashboard.js"></script>
+  <script>
+    async function loadNotifCount() {
+      try { const r = await fetch('/api/notifications/unread-count'); const d = await r.json(); if (d.success) { const b = document.getElementById('notifBadge'); if (d.count > 0) { b.style.display = 'flex'; b.textContent = d.count > 99 ? '99+' : d.count; } else { b.style.display = 'none'; } } } catch(e) {}
+    }
+    loadNotifCount(); setInterval(loadNotifCount, 30000);
+  </script>
+</body>
+</html>

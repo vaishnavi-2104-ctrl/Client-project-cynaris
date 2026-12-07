@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prediction History — ShopSmart Retail</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fas fa-brain"></i></div>
+        <div class="logo-text"><span class="logo-main">ShopSmart</span><span class="logo-sub">Retail AI</span></div>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="/dashboard" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+      <a href="/prediction" class="nav-item"><i class="fas fa-magic"></i><span>Predict Category</span></a>
+      <a href="/analytics" class="nav-item"><i class="fas fa-chart-bar"></i><span>Analytics</span></a>
+      <div class="nav-section-label">Data</div>
+      <a href="/dataset" class="nav-item"><i class="fas fa-database"></i><span>Dataset Manager</span></a>
+      <a href="/history" class="nav-item active"><i class="fas fa-history"></i><span>Prediction History</span></a>
+      <div class="nav-section-label">Model</div>
+      <a href="/model-management" class="nav-item"><i class="fas fa-cogs"></i><span>Model Management</span></a>
+      <div class="nav-section-label">Reports</div>
+      <a href="/reports" class="nav-item"><i class="fas fa-file-alt"></i><span>Reports</span></a>
+      <a href="/export-center" class="nav-item"><i class="fas fa-download"></i><span>Export Center</span></a>
+      <a href="/comparison" class="nav-item"><i class="fas fa-columns"></i><span>Compare Products</span></a>
+      <a href="/data-quality" class="nav-item"><i class="fas fa-shield-alt"></i><span>Data Quality</span></a>
+      <div class="nav-section-label">System</div>
+      <a href="/notifications" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+      <a href="/audit-log" class="nav-item"><i class="fas fa-clipboard-list"></i><span>Audit Log</span></a>
+      <a href="/settings" class="nav-item"><i class="fas fa-sliders-h"></i><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i><span>Dark Mode</span></button>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+        <div class="page-title"><h1>Prediction History</h1><span class="breadcrumb">Home / Prediction History</span></div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-outline btn-sm" onclick="exportHistory()"><i class="fas fa-download"></i> Export CSV</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmClearAll()"><i class="fas fa-trash-alt"></i> Clear All</button>
+        <button class="btn-icon" onclick="window.location.href='/notifications'" style="position:relative" title="Notifications"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;align-items:center;justify-content:center;font-weight:700">0</span></button>
+        <div class="user-avatar"><i class="fas fa-user"></i></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Stats -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-blue"><div class="kpi-icon"><i class="fas fa-bolt"></i></div><div class="kpi-body"><div class="kpi-label">Total Predictions</div><div class="kpi-value" id="hist_total">—</div></div></div>
+        <div class="kpi-card kpi-green"><div class="kpi-icon"><i class="fas fa-percent"></i></div><div class="kpi-body"><div class="kpi-label">Avg. Confidence</div><div class="kpi-value" id="hist_avgConf">—</div></div></div>
+        <div class="kpi-card kpi-purple"><div class="kpi-icon"><i class="fas fa-tags"></i></div><div class="kpi-body"><div class="kpi-label">Top Category</div><div class="kpi-value" id="hist_topCat">—</div></div></div>
+        <div class="kpi-card kpi-orange"><div class="kpi-icon"><i class="fas fa-calendar-day"></i></div><div class="kpi-body"><div class="kpi-label">Today's Predictions</div><div class="kpi-value" id="hist_today">—</div></div></div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <div class="search-wrap"><i class="fas fa-search"></i><input type="text" id="histSearchInput" placeholder="Search predictions..." oninput="debounceHistSearch()" /></div>
+          <select id="histCategoryFilter" class="form-select-sm" onchange="loadHistory()">
+            <option value="">All Categories</option>
+          </select>
+          <select id="histSortBy" class="form-select-sm" onchange="loadHistory()">
+            <option value="created_at">Sort by Date</option>
+            <option value="confidence">Sort by Confidence</option>
+            <option value="predicted_category">Sort by Category</option>
+          </select>
+          <select id="histSortOrder" class="form-select-sm" onchange="loadHistory()">
+            <option value="desc">Newest First</option>
+            <option value="asc">Oldest First</option>
+          </select>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-outline btn-sm" onclick="loadHistory()"><i class="fas fa-sync-alt"></i> Refresh</button>
+        </div>
+      </div>
+
+      <!-- History Table -->
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Product Title</th>
+                <th>Description</th>
+                <th>Predicted Category</th>
+                <th>Confidence</th>
+                <th>Model Ver.</th>
+                <th>Timestamp</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"><tr><td colspan="8" class="loading-row"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pagination-wrap" id="histPaginationWrap"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Clear All Confirm Modal -->
+  <div class="modal-overlay" id="clearAllModal" style="display:none">
+    <div class="modal modal-sm">
+      <div class="modal-header"><h3><i class="fas fa-exclamation-triangle text-danger"></i> Clear All History</h3></div>
+      <div class="modal-body"><p>This will permanently delete all <strong id="clearCountText"></strong> prediction records. This action cannot be undone.</p></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('clearAllModal').style.display='none'">Cancel</button>
+        <button class="btn btn-danger" onclick="clearAllHistory()">Yes, Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/js/dashboard.js" defer></script>
+  <script>
+    // Minimal shared sidebar init from dashboard.js; history-specific logic below
+  </script>
+  <script>
+    // ── Inline history page logic ────────────────────────────────
+    const API = '';
+    let histPage = 1, histPerPage = 50, histTotal = 0;
+    let histSearchTimer;
+
+    function applyTheme() {
+      const t = localStorage.getItem('ss-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      const icon = document.getElementById('themeIcon');
+      const lbl = document.querySelector('#themeToggle span');
+      if (icon) icon.className = t === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+      if (lbl) lbl.textContent = t === 'dark' ? 'Light Mode' : 'Dark Mode';
+    }
+    applyTheme();
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('ss-theme', next);
+      document.documentElement.setAttribute('data-theme', next);
+      applyTheme();
+    });
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+    });
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('open');
+    });
+
+    async function loadHistory() {
+      const search = document.getElementById('histSearchInput').value.trim();
+      const category = document.getElementById('histCategoryFilter').value;
+      const sortBy = document.getElementById('histSortBy').value;
+      const sortOrder = document.getElementById('histSortOrder').value;
+      const params = new URLSearchParams({ page: histPage, per_page: histPerPage, sort_by: sortBy, sort_order: sortOrder });
+      if (search) params.append('search', search);
+      if (category) params.append('category', category);
+      try {
+        const res = await fetch(`/api/history?${params}`);
+        const json = await res.json();
+        if (!json.success) return;
+        const { predictions, total } = json.data;
+        histTotal = total;
+        renderHistoryTable(predictions);
+        renderHistPagination(total);
+      } catch (e) { console.error(e); }
+    }
+
+    function renderHistoryTable(rows) {
+      const tbody = document.getElementById('historyTableBody');
+      if (!rows.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty-row">No predictions found.</td></tr>'; return; }
+      tbody.innerHTML = rows.map(r => {
+        const conf = (r.confidence * 100).toFixed(1);
+        const confClass = r.confidence >= 0.85 ? 'conf-high' : r.confidence >= 0.65 ? 'conf-med' : 'conf-low';
+        const shortDesc = (r.description || '').length > 60 ? r.description.slice(0, 60) + '…' : (r.description || '—');
+        const dt = r.created_at ? new Date(r.created_at).toLocaleString() : '—';
+        return `<tr>
+          <td class="text-muted">#${r.id}</td>
+          <td><div class="cell-title" title="${escHtml(r.product_title)}">${escHtml(r.product_title)}</div></td>
+          <td><div class="cell-desc text-muted" title="${escHtml(r.description || '')}">${escHtml(shortDesc)}</div></td>
+          <td><span class="category-pill">${escHtml(r.predicted_category)}</span></td>
+          <td><span class="conf-badge ${confClass}">${conf}%</span></td>
+          <td><span class="version-pill">${escHtml(r.model_version || 'v1.0')}</span></td>
+          <td class="text-muted text-sm">${dt}</td>
+          <td><button class="btn-icon-sm text-danger" onclick="deleteHistoryItem(${r.id})" title="Delete"><i class="fas fa-trash"></i></button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderHistPagination(total) {
+      const totalPages = Math.ceil(total / histPerPage);
+      const wrap = document.getElementById('histPaginationWrap');
+      if (totalPages <= 1) { wrap.innerHTML = `<span class="page-info">Showing ${Math.min(total, histPerPage)} of ${total} records</span>`; return; }
+      let html = `<span class="page-info">Page ${histPage} of ${totalPages} (${total} records)</span><div class="page-btns">`;
+      html += `<button class="page-btn" ${histPage === 1 ? 'disabled' : ''} onclick="goHistPage(${histPage-1})"><i class="fas fa-chevron-left"></i></button>`;
+      const start = Math.max(1, histPage - 2), end = Math.min(totalPages, histPage + 2);
+      for (let i = start; i <= end; i++) html += `<button class="page-btn ${i === histPage ? 'active' : ''}" onclick="goHistPage(${i})">${i}</button>`;
+      html += `<button class="page-btn" ${histPage === totalPages ? 'disabled' : ''} onclick="goHistPage(${histPage+1})"><i class="fas fa-chevron-right"></i></button></div>`;
+      wrap.innerHTML = html;
+    }
+
+    function goHistPage(p) { histPage = p; loadHistory(); }
+    function debounceHistSearch() { clearTimeout(histSearchTimer); histSearchTimer = setTimeout(() => { histPage = 1; loadHistory(); }, 350); }
+
+    async function loadHistStats() {
+      try {
+        const res = await fetch('/api/history/stats');
+        const json = await res.json();
+        if (!json.success) return;
+        const d = json.data;
+        document.getElementById('hist_total').textContent = d.total_predictions.toLocaleString();
+        document.getElementById('hist_avgConf').textContent = d.avg_confidence ? (d.avg_confidence * 100).toFixed(1) + '%' : '—';
+        const topCat = Object.entries(d.by_category || {}).sort((a,b) => b[1]-a[1])[0];
+        document.getElementById('hist_topCat').textContent = topCat ? topCat[0] : '—';
+        const today = d.daily_activity ? (d.daily_activity[new Date().toISOString().slice(0,10)] || 0) : 0;
+        document.getElementById('hist_today').textContent = today;
+        // Populate category filter
+        const cats = Object.keys(d.by_category || {}).sort();
+        const sel = document.getElementById('histCategoryFilter');
+        cats.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+      } catch(e) {}
+    }
+
+    async function deleteHistoryItem(id) {
+      if (!confirm('Delete this prediction?')) return;
+      try {
+        const res = await fetch(`/api/history/${id}`, { method: 'DELETE' });
+        const json = await res.json();
+        if (json.success) loadHistory();
+      } catch(e) {}
+    }
+
+    function confirmClearAll() {
+      document.getElementById('clearCountText').textContent = histTotal;
+      document.getElementById('clearAllModal').style.display = 'flex';
+    }
+
+    async function clearAllHistory() {
+      try {
+        await fetch('/api/history/clear', { method: 'DELETE' });
+        document.getElementById('clearAllModal').style.display = 'none';
+        loadHistory();
+        loadHistStats();
+      } catch(e) {}
+    }
+
+    async function exportHistory() {
+      window.open('/api/history/export', '_blank');
+    }
+
+    function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    // Init
+    loadHistStats();
+    loadHistory();
+  </script>
+  <script>
+    async function loadNotifCount(){try{const r=await fetch('/api/notifications/unread-count');const d=await r.json();if(d.success){const b=document.getElementById('notifBadge');if(d.count>0){b.style.display='flex';b.textContent=d.count>99?'99+':d.count;}else{b.style.display='none';}}}catch(e){}}
+    loadNotifCount();setInterval(loadNotifCount,30000);
+  </script>
+</body>
+</html>

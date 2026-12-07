@@ -1,0 +1,1 @@
+# ShopSmart Retail — Test Suite

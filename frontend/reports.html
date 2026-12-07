@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports — ShopSmart Retail</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+    .kpi-card{background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1.5rem;display:flex;align-items:center;gap:1rem}
+    .kpi-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+    .kpi-blue .kpi-icon{background:rgba(59,130,246,.12);color:#3b82f6}
+    .kpi-purple .kpi-icon{background:rgba(99,102,241,.12);color:#6366f1}
+    .kpi-orange .kpi-icon{background:rgba(245,158,11,.12);color:#f59e0b}
+    .kpi-green .kpi-icon{background:rgba(34,197,94,.12);color:#22c55e}
+    .kpi-label{font-size:.78rem;color:var(--text-secondary)}
+    .kpi-value{font-size:1.5rem;font-weight:700;color:var(--text-primary)}
+    .export-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1.5rem}
+    .exp-btn{display:flex;align-items:center;gap:.5rem;padding:.6rem 1.2rem;border-radius:10px;border:none;cursor:pointer;font-weight:600;font-size:.88rem;transition:all .2s}
+    .exp-btn:hover{opacity:.88;transform:translateY(-1px)}
+    .exp-csv{background:rgba(34,197,94,.12);color:#22c55e}
+    .exp-json{background:rgba(99,102,241,.12);color:#6366f1}
+    .exp-excel{background:rgba(245,158,11,.12);color:#f59e0b}
+    .table-card{background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+    .table-card .table-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+    .table-card .table-header h3{font-size:.95rem;font-weight:600;color:var(--text-primary);display:flex;align-items:center;gap:.5rem}
+    .table-card .table-header h3 i{color:var(--primary)}
+    @media(max-width:768px){.kpi-grid{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"><div class="logo-icon"><i class="fas fa-brain"></i></div><div class="logo-text"><span class="logo-main">ShopSmart</span><span class="logo-sub">Retail AI</span></div></div>
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="/dashboard" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+      <a href="/prediction" class="nav-item"><i class="fas fa-magic"></i><span>Predict Category</span></a>
+      <a href="/analytics" class="nav-item"><i class="fas fa-chart-bar"></i><span>Analytics</span></a>
+      <div class="nav-section-label">Data</div>
+      <a href="/dataset" class="nav-item"><i class="fas fa-database"></i><span>Dataset Manager</span></a>
+      <a href="/history" class="nav-item"><i class="fas fa-history"></i><span>Prediction History</span></a>
+      <a href="/data-quality" class="nav-item"><i class="fas fa-shield-alt"></i><span>Data Quality</span></a>
+      <div class="nav-section-label">Model</div>
+      <a href="/model-management" class="nav-item"><i class="fas fa-cogs"></i><span>Model Management</span></a>
+      <div class="nav-section-label">Reports</div>
+      <a href="/reports" class="nav-item active"><i class="fas fa-file-alt"></i><span>Reports</span></a>
+      <a href="/export-center" class="nav-item"><i class="fas fa-download"></i><span>Export Center</span></a>
+      <a href="/comparison" class="nav-item"><i class="fas fa-columns"></i><span>Compare Products</span></a>
+      <div class="nav-section-label">System</div>
+      <a href="/notifications" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+      <a href="/audit-log" class="nav-item"><i class="fas fa-clipboard-list"></i><span>Audit Log</span></a>
+      <a href="/settings" class="nav-item"><i class="fas fa-sliders-h"></i><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-footer"><button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i><span>Dark Mode</span></button></div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left"><button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button><div class="page-title"><h1>Reports</h1><span class="breadcrumb">Reports / Summary</span></div></div>
+      <div class="topbar-right">
+        <button class="btn-icon" onclick="window.location.href='/notifications'" style="position:relative">
+          <i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge" style="display:none">0</span>
+        </button>
+        <div class="user-avatar"><i class="fas fa-user"></i></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-blue"><div class="kpi-icon"><i class="fas fa-box"></i></div><div class="kpi-body"><div class="kpi-label">Total Products</div><div class="kpi-value" id="rpt_products">—</div></div></div>
+        <div class="kpi-card kpi-purple"><div class="kpi-icon"><i class="fas fa-tags"></i></div><div class="kpi-body"><div class="kpi-label">Categories</div><div class="kpi-value" id="rpt_cats">—</div></div></div>
+        <div class="kpi-card kpi-orange"><div class="kpi-icon"><i class="fas fa-bolt"></i></div><div class="kpi-body"><div class="kpi-label">Total Predictions</div><div class="kpi-value" id="rpt_preds">—</div></div></div>
+        <div class="kpi-card kpi-green"><div class="kpi-icon"><i class="fas fa-percent"></i></div><div class="kpi-body"><div class="kpi-label">Avg Confidence</div><div class="kpi-value" id="rpt_conf">—</div></div></div>
+      </div>
+
+      <!-- Quick export buttons -->
+      <div class="export-row">
+        <button class="exp-btn exp-csv" onclick="dl('products_csv')"><i class="fas fa-file-csv"></i> Products CSV</button>
+        <button class="exp-btn exp-csv" onclick="dl('predictions_csv')"><i class="fas fa-file-csv"></i> Predictions CSV</button>
+        <button class="exp-btn exp-json" onclick="dl('products_json')"><i class="fas fa-file-code"></i> Products JSON</button>
+        <button class="exp-btn exp-excel" onclick="dl('full_excel')"><i class="fas fa-file-excel"></i> Full Excel</button>
+      </div>
+
+      <!-- Category summary -->
+      <div class="table-card">
+        <div class="table-header"><h3><i class="fas fa-tags"></i> Category Summary</h3></div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Products</th><th>Predictions</th></tr></thead>
+            <tbody id="catSummaryTable"><tr><td colspan="3" style="text-align:center;color:var(--text-secondary);padding:2rem">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Export history -->
+      <div class="table-card">
+        <div class="table-header"><h3><i class="fas fa-history"></i> Recent Exports</h3><button onclick="loadHistory()" style="padding:.3rem .8rem;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text-secondary);cursor:pointer;font-size:.78rem"><i class="fas fa-sync-alt"></i></button></div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Type</th><th>Filename</th><th>Records</th><th>Format</th><th>Created</th></tr></thead>
+            <tbody id="exportsTable"><tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:2rem">No exports yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /* ── theme ── */
+    const html=document.documentElement,themeToggle=document.getElementById('themeToggle'),themeIcon=document.getElementById('themeIcon');
+    const st=localStorage.getItem('theme')||'light';html.setAttribute('data-theme',st);
+    if(st==='dark'){themeIcon.className='fas fa-sun';themeToggle.querySelector('span').textContent='Light Mode';}
+    themeToggle.addEventListener('click',()=>{const t=html.getAttribute('data-theme')==='dark'?'light':'dark';html.setAttribute('data-theme',t);localStorage.setItem('theme',t);themeIcon.className=t==='dark'?'fas fa-sun':'fas fa-moon';themeToggle.querySelector('span').textContent=t==='dark'?'Light Mode':'Dark Mode';});
+    document.getElementById('sidebarToggle').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('collapsed'));
+    document.getElementById('mobileMenuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
+
+    /* ── notif badge ── */
+    async function loadNotifCount(){try{const r=await fetch('/api/notifications/unread-count');const d=await r.json();if(d.success){const b=document.getElementById('notifBadge');b.textContent=d.count>99?'99+':d.count;b.style.display=d.count>0?'flex':'none';}}catch(e){}}
+    loadNotifCount();setInterval(loadNotifCount,30000);
+
+    async function loadSummary(){
+      try{
+        const r=await fetch('/api/reports/summary');
+        const d=await r.json();
+        if(!d.success)throw new Error(d.message||'Failed');
+        /* API returns: { success, data:{ overview:{total_products,total_categories,total_predictions,avg_confidence},
+           category_distribution:{cat:count}, prediction_by_category:{cat:count} } } */
+        const o=(d.data||{}).overview||{};
+        document.getElementById('rpt_products').textContent=(o.total_products||0).toLocaleString();
+        document.getElementById('rpt_cats').textContent=o.total_categories||0;
+        document.getElementById('rpt_preds').textContent=(o.total_predictions||0).toLocaleString();
+        document.getElementById('rpt_conf').textContent=o.avg_confidence?((o.avg_confidence)*100).toFixed(1)+'%':'—';
+
+        const cd=(d.data||{}).category_distribution||{};
+        const pc=(d.data||{}).prediction_by_category||{};
+        document.getElementById('catSummaryTable').innerHTML=
+          Object.keys(cd).length?
+          Object.keys(cd).map(cat=>`
+            <tr>
+              <td><span class="category-pill">${cat}</span></td>
+              <td>${(cd[cat]||0).toLocaleString()}</td>
+              <td>${(pc[cat]||0).toLocaleString()}</td>
+            </tr>`).join('')
+          :'<tr><td colspan="3" style="text-align:center;color:var(--text-secondary)">No categories found</td></tr>';
+      }catch(e){
+        document.getElementById('catSummaryTable').innerHTML='<tr><td colspan="3" style="text-align:center;color:#ef4444">Error: '+e.message+'</td></tr>';
+      }
+    }
+
+    async function loadHistory(){
+      try{
+        const r=await fetch('/api/reports/export-history');
+        const d=await r.json();
+        if(!d.success)return;
+        /* API returns: { success, data:{ exports:[...] } } */
+        const exports=(d.data||{}).exports||[];
+        document.getElementById('exportsTable').innerHTML=exports.length?
+          exports.map(x=>`
+            <tr>
+              <td>${x.export_type}</td>
+              <td style="font-family:monospace;font-size:.78rem">${x.filename}</td>
+              <td>${(x.record_count||0).toLocaleString()}</td>
+              <td><span class="badge">${(x.format||'').toUpperCase()}</span></td>
+              <td class="text-muted text-sm">${new Date(x.created_at).toLocaleString()}</td>
+            </tr>`).join('')
+          :'<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);padding:1.5rem">No exports yet — use the buttons above</td></tr>';
+      }catch(e){}
+    }
+
+    function dl(type){window.open('/api/reports/export/'+type,'_blank');setTimeout(loadHistory,2000);}
+
+    loadSummary();
+    loadHistory();
+  </script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audit Log — ShopSmart Retail</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .audit-toolbar{display:flex;gap:.75rem;margin-bottom:1.2rem;flex-wrap:wrap;align-items:center}
+    .audit-toolbar input,.audit-toolbar select{padding:.5rem .9rem;border-radius:8px;border:1px solid var(--border);background:var(--input-bg,var(--bg-secondary));color:var(--text-primary);font-size:.85rem}
+    .audit-toolbar input{flex:1;min-width:180px}
+    .audit-toolbar select{min-width:155px}
+    .audit-toolbar input:focus,.audit-toolbar select:focus{outline:none;border-color:var(--primary)}
+    .audit-toolbar-right{margin-left:auto;display:flex;gap:.5rem}
+    .btn-danger-sm{padding:.45rem .9rem;border-radius:8px;border:1px solid #ef4444;background:transparent;color:#ef4444;cursor:pointer;font-size:.82rem;font-weight:500}
+    .btn-danger-sm:hover{background:#fef2f2}
+    .btn-export-sm{padding:.45rem .9rem;border-radius:8px;border:1px solid var(--primary);background:transparent;color:var(--primary);cursor:pointer;font-size:.82rem;font-weight:500}
+    .btn-export-sm:hover{background:rgba(99,102,241,.08)}
+    .action-pill{padding:.22rem .7rem;border-radius:20px;font-size:.72rem;font-weight:600;white-space:nowrap;background:rgba(99,102,241,.1);color:var(--primary)}
+    .status-pill{padding:.22rem .7rem;border-radius:20px;font-size:.72rem;font-weight:600}
+    .status-success{background:rgba(34,197,94,.12);color:#22c55e}
+    .status-error{background:rgba(239,68,68,.12);color:#ef4444}
+    .status-warning{background:rgba(245,158,11,.12);color:#f59e0b}
+    .audit-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.5rem}
+    .audit-stat{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:.9rem 1rem;text-align:center}
+    .audit-stat-val{font-size:1.4rem;font-weight:700;color:var(--text-primary)}
+    .audit-stat-label{font-size:.72rem;color:var(--text-secondary);margin-top:.15rem}
+    .pagination{display:flex;align-items:center;justify-content:space-between;margin-top:1rem;flex-wrap:wrap;gap:.5rem}
+    .page-info{font-size:.82rem;color:var(--text-secondary)}
+    .page-btns{display:flex;gap:.4rem}
+    .page-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);cursor:pointer;font-size:.82rem;display:flex;align-items:center;justify-content:center}
+    .page-btn:hover{background:var(--bg-secondary)}
+    .page-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .page-btn:disabled{opacity:.4;cursor:not-allowed}
+    .table-card{background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:1.5rem}
+    .table-card h3{font-size:.95rem;font-weight:600;color:var(--text-primary);margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem}
+    .table-card h3 i{color:var(--primary)}
+    @media(max-width:768px){.audit-stats{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"><div class="logo-icon"><i class="fas fa-brain"></i></div><div class="logo-text"><span class="logo-main">ShopSmart</span><span class="logo-sub">Retail AI</span></div></div>
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="/dashboard" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+      <a href="/prediction" class="nav-item"><i class="fas fa-magic"></i><span>Predict Category</span></a>
+      <a href="/analytics" class="nav-item"><i class="fas fa-chart-bar"></i><span>Analytics</span></a>
+      <div class="nav-section-label">Data</div>
+      <a href="/dataset" class="nav-item"><i class="fas fa-database"></i><span>Dataset Manager</span></a>
+      <a href="/history" class="nav-item"><i class="fas fa-history"></i><span>Prediction History</span></a>
+      <a href="/data-quality" class="nav-item"><i class="fas fa-shield-alt"></i><span>Data Quality</span></a>
+      <div class="nav-section-label">Model</div>
+      <a href="/model-management" class="nav-item"><i class="fas fa-cogs"></i><span>Model Management</span></a>
+      <div class="nav-section-label">Reports</div>
+      <a href="/reports" class="nav-item"><i class="fas fa-file-alt"></i><span>Reports</span></a>
+      <a href="/export-center" class="nav-item"><i class="fas fa-download"></i><span>Export Center</span></a>
+      <a href="/comparison" class="nav-item"><i class="fas fa-columns"></i><span>Compare Products</span></a>
+      <div class="nav-section-label">System</div>
+      <a href="/notifications" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+      <a href="/audit-log" class="nav-item active"><i class="fas fa-clipboard-list"></i><span>Audit Log</span></a>
+      <a href="/settings" class="nav-item"><i class="fas fa-sliders-h"></i><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-footer"><button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i><span>Dark Mode</span></button></div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left"><button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button><div class="page-title"><h1>Audit Log</h1><span class="breadcrumb">System / Audit Log</span></div></div>
+      <div class="topbar-right">
+        <button class="btn-icon" onclick="window.location.href='/notifications'" style="position:relative">
+          <i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge" style="display:none">0</span>
+        </button>
+        <div class="user-avatar"><i class="fas fa-user"></i></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="audit-stats">
+        <div class="audit-stat"><div class="audit-stat-val" id="stat_total">—</div><div class="audit-stat-label">Total Entries</div></div>
+        <div class="audit-stat"><div class="audit-stat-val" id="stat_success" style="color:#22c55e">—</div><div class="audit-stat-label">Success</div></div>
+        <div class="audit-stat"><div class="audit-stat-val" id="stat_errors" style="color:#ef4444">—</div><div class="audit-stat-label">Errors</div></div>
+        <div class="audit-stat"><div class="audit-stat-val" id="stat_today" style="color:#6366f1">—</div><div class="audit-stat-label">Today</div></div>
+      </div>
+
+      <div class="audit-toolbar">
+        <input type="text" id="searchInput" placeholder="Search actions, descriptions…" oninput="debounceLoad()" />
+        <select id="actionFilter" onchange="loadAudit(1)">
+          <option value="">All Actions</option>
+          <option value="PREDICTION">PREDICTION</option>
+          <option value="PRODUCT_CREATE">PRODUCT_CREATE</option>
+          <option value="PRODUCT_UPDATE">PRODUCT_UPDATE</option>
+          <option value="PRODUCT_DELETE">PRODUCT_DELETE</option>
+          <option value="MODEL_TRAIN">MODEL_TRAIN</option>
+          <option value="EXPORT">EXPORT</option>
+          <option value="SETTINGS_CHANGE">SETTINGS_CHANGE</option>
+          <option value="DATASET_UPLOAD">DATASET_UPLOAD</option>
+          <option value="HISTORY_CLEAR">HISTORY_CLEAR</option>
+        </select>
+        <select id="statusFilter" onchange="loadAudit(1)">
+          <option value="">All Statuses</option>
+          <option value="success">Success</option>
+          <option value="error">Error</option>
+          <option value="warning">Warning</option>
+        </select>
+        <input type="date" id="dateFrom" onchange="loadAudit(1)" style="min-width:140px" />
+        <input type="date" id="dateTo"   onchange="loadAudit(1)" style="min-width:140px" />
+        <div class="audit-toolbar-right">
+          <button class="btn-export-sm" onclick="exportAudit()"><i class="fas fa-download"></i> Export CSV</button>
+          <button class="btn-danger-sm"  onclick="clearAudit()"><i class="fas fa-trash"></i> Clear Log</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <h3><i class="fas fa-clipboard-list"></i> Audit Entries <span style="font-size:.78rem;color:var(--text-secondary);font-weight:400;margin-left:.5rem" id="countLabel"></span></h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>#</th><th>Action</th><th>Description</th><th>User</th><th>Status</th><th>Timestamp</th></tr></thead>
+            <tbody id="auditTable"><tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:2rem">Loading…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <div class="page-info" id="pageInfo">—</div>
+          <div class="page-btns" id="pageBtns"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /* ── theme ── */
+    const html=document.documentElement,themeToggle=document.getElementById('themeToggle'),themeIcon=document.getElementById('themeIcon');
+    const st=localStorage.getItem('theme')||'light';html.setAttribute('data-theme',st);
+    if(st==='dark'){themeIcon.className='fas fa-sun';themeToggle.querySelector('span').textContent='Light Mode';}
+    themeToggle.addEventListener('click',()=>{const t=html.getAttribute('data-theme')==='dark'?'light':'dark';html.setAttribute('data-theme',t);localStorage.setItem('theme',t);themeIcon.className=t==='dark'?'fas fa-sun':'fas fa-moon';themeToggle.querySelector('span').textContent=t==='dark'?'Light Mode':'Dark Mode';});
+    document.getElementById('sidebarToggle').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('collapsed'));
+    document.getElementById('mobileMenuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
+
+    /* ── notif badge ── */
+    async function loadNotifCount(){try{const r=await fetch('/api/notifications/unread-count');const d=await r.json();if(d.success){const b=document.getElementById('notifBadge');b.textContent=d.count>99?'99+':d.count;b.style.display=d.count>0?'flex':'none';}}catch(e){}}
+    loadNotifCount();setInterval(loadNotifCount,30000);
+
+    /* ── debounce ── */
+    let debTimer=null;
+    function debounceLoad(){clearTimeout(debTimer);debTimer=setTimeout(()=>loadAudit(1),350);}
+
+    const PER_PAGE=25;
+
+    async function loadAudit(page=1){
+      const search=document.getElementById('searchInput').value;
+      const action=document.getElementById('actionFilter').value;
+      const status=document.getElementById('statusFilter').value;
+      const dateFrom=document.getElementById('dateFrom').value;
+      const dateTo=document.getElementById('dateTo').value;
+
+      const p=new URLSearchParams({page,limit:PER_PAGE});
+      if(search)p.set('search',search);
+      if(action)p.set('action',action);
+      if(status)p.set('status',status);
+      if(dateFrom)p.set('date_from',dateFrom);
+      if(dateTo)p.set('date_to',dateTo);
+
+      try{
+        const r=await fetch('/api/audit?'+p.toString());
+        const d=await r.json();
+        if(!d.success)throw new Error(d.message||'Unknown error');
+
+        /* API returns: { success, data:{ entries:[...], total, page, per_page, total_pages } } */
+        const inner=d.data||{};
+        const entries=inner.entries||[];
+        const total=inner.total||0;
+        const totalPages=inner.total_pages||Math.ceil(total/PER_PAGE)||1;
+
+        document.getElementById('countLabel').textContent=total.toLocaleString()+' entries';
+
+        if(!entries.length){
+          document.getElementById('auditTable').innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:2rem">No entries match your filters</td></tr>';
+        }else{
+          document.getElementById('auditTable').innerHTML=entries.map((e,i)=>`
+            <tr>
+              <td style="color:var(--text-secondary);font-size:.78rem">${(page-1)*PER_PAGE+i+1}</td>
+              <td><span class="action-pill">${e.action}</span></td>
+              <td style="max-width:300px;font-size:.82rem">${e.description||'—'}</td>
+              <td style="font-size:.82rem">${e.user||'system'}</td>
+              <td><span class="status-pill status-${e.status||'success'}">${e.status||'success'}</span></td>
+              <td class="text-muted text-sm">${new Date(e.timestamp||e.created_at).toLocaleString()}</td>
+            </tr>`).join('');
+        }
+
+        /* pagination */
+        document.getElementById('pageInfo').textContent=`Page ${page} of ${totalPages} · ${total} total`;
+        const btns=document.getElementById('pageBtns');btns.innerHTML='';
+        const addBtn=(label,pg,disabled=false,active=false)=>{
+          const b=document.createElement('button');b.className='page-btn'+(active?' active':'');
+          b.innerHTML=label;b.disabled=disabled;b.onclick=()=>loadAudit(pg);btns.appendChild(b);
+        };
+        addBtn('<i class="fas fa-chevron-left"></i>',page-1,page<=1);
+        const start=Math.max(1,page-2),end=Math.min(totalPages,page+2);
+        for(let p=start;p<=end;p++)addBtn(p,p,false,p===page);
+        addBtn('<i class="fas fa-chevron-right"></i>',page+1,page>=totalPages);
+
+      }catch(e){
+        document.getElementById('auditTable').innerHTML=`<tr><td colspan="6" style="text-align:center;color:#ef4444;padding:2rem">Error: ${e.message}</td></tr>`;
+      }
+    }
+
+    async function loadStats(){
+      try{
+        const r=await fetch('/api/audit/summary');
+        const d=await r.json();
+        if(d.success){
+          /* API returns: { success, data:{ total, success_count, error_count, today_count } } */
+          const s=d.data||{};
+          document.getElementById('stat_total').textContent=(s.total||0).toLocaleString();
+          document.getElementById('stat_success').textContent=(s.success_count||0).toLocaleString();
+          document.getElementById('stat_errors').textContent=(s.error_count||0).toLocaleString();
+          document.getElementById('stat_today').textContent=(s.today_count||0).toLocaleString();
+        }
+      }catch(e){}
+    }
+
+    async function clearAudit(){
+      if(!confirm('Clear entire audit log? This cannot be undone.'))return;
+      await fetch('/api/audit/clear',{method:'DELETE'});
+      loadAudit(1);loadStats();
+    }
+    function exportAudit(){window.open('/api/audit/export','_blank');}
+
+    loadStats();
+    loadAudit(1);
+  </script>
+</body>
+</html>

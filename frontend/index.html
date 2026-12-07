@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopSmart Retail — AI Product Classification</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+  <style>
+    .landing-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-gradient); padding: 2rem; }
+    .landing-card { background: var(--card-bg); border-radius: 24px; box-shadow: var(--shadow-xl); padding: 3rem 3.5rem; max-width: 480px; width: 100%; text-align: center; border: 1px solid var(--border); }
+    .brand-icon { width: 80px; height: 80px; background: var(--primary-gradient); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2rem; color: #fff; box-shadow: 0 8px 32px rgba(67,97,238,.35); }
+    .brand-name { font-size: 1.75rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px; }
+    .brand-sub  { color: var(--text-secondary); font-size: .92rem; margin: .4rem 0 2rem; }
+    .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; margin: 1.5rem 0 2rem; }
+    .feat { background: var(--bg-secondary); border-radius: 12px; padding: .8rem; display: flex; align-items: center; gap: .6rem; font-size: .82rem; color: var(--text-secondary); font-weight: 500; }
+    .feat i { color: var(--primary); font-size: 1rem; }
+    .btn-enter { width: 100%; padding: .95rem; background: var(--primary-gradient); color: #fff; border: none; border-radius: 12px; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: all .2s; letter-spacing: .3px; }
+    .btn-enter:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(67,97,238,.4); }
+    .version-tag { margin-top: 1.5rem; font-size: .78rem; color: var(--text-muted); }
+    .tech-badges { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: 1.2rem; }
+    .badge { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 20px; padding: .25rem .75rem; font-size: .72rem; color: var(--text-secondary); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="landing-wrap">
+    <div class="landing-card">
+      <div class="brand-icon"><i class="fas fa-brain"></i></div>
+      <div class="brand-name">ShopSmart Retail</div>
+      <div class="brand-sub">AI-Powered Product Category Classification System</div>
+
+      <div class="feature-grid">
+        <div class="feat"><i class="fas fa-tags"></i> 12 Categories</div>
+        <div class="feat"><i class="fas fa-database"></i> 5000+ Products</div>
+        <div class="feat"><i class="fas fa-chart-line"></i> 82%+ Accuracy</div>
+        <div class="feat"><i class="fas fa-bolt"></i> Live Predictions</div>
+        <div class="feat"><i class="fas fa-robot"></i> NLP Pipeline</div>
+        <div class="feat"><i class="fas fa-history"></i> Pred. History</div>
+      </div>
+
+      <button class="btn-enter" onclick="window.location.href='/dashboard'">
+        <i class="fas fa-arrow-right" style="margin-right:.5rem"></i> Enter Dashboard
+      </button>
+
+      <div class="tech-badges">
+        <span class="badge">Python</span><span class="badge">Flask</span>
+        <span class="badge">Scikit-learn</span><span class="badge">TF-IDF</span>
+        <span class="badge">NLP</span><span class="badge">SQLite</span>
+        <span class="badge">Chart.js</span>
+      </div>
+      <div class="version-tag">Version 1.0.0 &bull; Internship Project &bull; E-commerce AI</div>
+    </div>
+  </div>
+  <script>
+    // Apply saved theme on load
+    const t = localStorage.getItem('ss-theme') || 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  </script>
+</body>
+</html>

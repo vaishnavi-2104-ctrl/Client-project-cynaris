@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dataset Manager — ShopSmart Retail</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fas fa-brain"></i></div>
+        <div class="logo-text"><span class="logo-main">ShopSmart</span><span class="logo-sub">Retail AI</span></div>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="/dashboard" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+      <a href="/prediction" class="nav-item"><i class="fas fa-magic"></i><span>Predict Category</span></a>
+      <a href="/analytics" class="nav-item"><i class="fas fa-chart-bar"></i><span>Analytics</span></a>
+      <div class="nav-section-label">Data</div>
+      <a href="/dataset" class="nav-item active"><i class="fas fa-database"></i><span>Dataset Manager</span></a>
+      <a href="/history" class="nav-item"><i class="fas fa-history"></i><span>Prediction History</span></a>
+      <div class="nav-section-label">Model</div>
+      <a href="/model-management" class="nav-item"><i class="fas fa-cogs"></i><span>Model Management</span></a>
+      <div class="nav-section-label">Reports</div>
+      <a href="/reports" class="nav-item"><i class="fas fa-file-alt"></i><span>Reports</span></a>
+      <a href="/export-center" class="nav-item"><i class="fas fa-download"></i><span>Export Center</span></a>
+      <a href="/comparison" class="nav-item"><i class="fas fa-columns"></i><span>Compare Products</span></a>
+      <a href="/data-quality" class="nav-item"><i class="fas fa-shield-alt"></i><span>Data Quality</span></a>
+      <div class="nav-section-label">System</div>
+      <a href="/notifications" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+      <a href="/audit-log" class="nav-item"><i class="fas fa-clipboard-list"></i><span>Audit Log</span></a>
+      <a href="/settings" class="nav-item"><i class="fas fa-sliders-h"></i><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i><span>Dark Mode</span></button>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+        <div class="page-title"><h1>Dataset Manager</h1><span class="breadcrumb">Home / Dataset Manager</span></div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('csvUploadInput').click()"><i class="fas fa-upload"></i> Upload CSV</button>
+        <input type="file" id="csvUploadInput" accept=".csv" style="display:none" onchange="handleFileUpload(this)" />
+        <button class="btn btn-outline btn-sm" onclick="downloadProducts()"><i class="fas fa-download"></i> Download</button>
+        <button class="btn-icon" onclick="window.location.href='/notifications'" style="position:relative" title="Notifications"><i class="fas fa-bell"></i><span class="notif-badge" id="notifBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;align-items:center;justify-content:center;font-weight:700">0</span></button>
+        <div class="user-avatar"><i class="fas fa-user"></i></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Stats Row -->
+      <div class="kpi-grid" id="datasetKpis">
+        <div class="kpi-card kpi-blue"><div class="kpi-icon"><i class="fas fa-box"></i></div><div class="kpi-body"><div class="kpi-label">Total Products</div><div class="kpi-value" id="ds_total">—</div></div></div>
+        <div class="kpi-card kpi-purple"><div class="kpi-icon"><i class="fas fa-tags"></i></div><div class="kpi-body"><div class="kpi-label">Categories</div><div class="kpi-value" id="ds_cats">—</div></div></div>
+        <div class="kpi-card kpi-orange"><div class="kpi-icon"><i class="fas fa-exclamation-triangle"></i></div><div class="kpi-body"><div class="kpi-label">Missing Values</div><div class="kpi-value" id="ds_missing">—</div></div></div>
+        <div class="kpi-card kpi-teal"><div class="kpi-icon"><i class="fas fa-clone"></i></div><div class="kpi-body"><div class="kpi-label">Duplicate Rows</div><div class="kpi-value" id="ds_dupes">—</div></div></div>
+      </div>
+
+      <!-- Upload Zone -->
+      <div class="upload-card" id="uploadCard">
+        <div class="upload-zone" id="uploadZone" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+          <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+          <h3>Drag & Drop CSV File</h3>
+          <p>or <button class="btn-link-inline" onclick="document.getElementById('csvUploadInput').click()">browse to upload</button></p>
+          <div class="upload-hint">Required columns: <code>product_title</code>, <code>description</code>, <code>category</code></div>
+        </div>
+        <div class="upload-progress" id="uploadProgress" style="display:none">
+          <div class="progress-bar-track"><div class="progress-bar-fill" id="uploadProgressFill"></div></div>
+          <span id="uploadProgressText">Uploading...</span>
+        </div>
+        <div class="upload-result" id="uploadResult" style="display:none"></div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <div class="search-wrap"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search products..." oninput="debounceSearch()" /></div>
+          <select id="categoryFilter" class="form-select-sm" onchange="loadProducts()">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-primary btn-sm" onclick="openAddModal()"><i class="fas fa-plus"></i> Add Product</button>
+          <button class="btn btn-outline btn-sm" onclick="loadProducts()"><i class="fas fa-sync-alt"></i> Refresh</button>
+        </div>
+      </div>
+
+      <!-- Products Table -->
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:40px"><input type="checkbox" id="selectAll" onchange="toggleSelectAll()" /></th>
+                <th>ID</th><th>Product Title</th><th>Description</th><th>Category</th><th>Price</th><th>Rating</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody"><tr><td colspan="8" class="loading-row"><i class="fas fa-spinner fa-spin"></i> Loading products...</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pagination-wrap" id="paginationWrap"></div>
+      </div>
+
+      <!-- Bulk Actions -->
+      <div class="bulk-actions" id="bulkActions" style="display:none">
+        <span id="selectedCount">0 selected</span>
+        <button class="btn btn-danger btn-sm" onclick="bulkDelete()"><i class="fas fa-trash"></i> Delete Selected</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add/Edit Modal -->
+  <div class="modal-overlay" id="productModal" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add Product</h3>
+        <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editProductId" />
+        <div class="form-group">
+          <label class="form-label">Product Title <span class="required">*</span></label>
+          <input type="text" id="modalTitle_" class="form-control" placeholder="Enter product title" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea id="modalDesc" class="form-control" rows="3" placeholder="Enter description"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category <span class="required">*</span></label>
+          <select id="modalCategory" class="form-control"><option value="">Select category</option></select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label class="form-label">Price ($)</label><input type="number" id="modalPrice" class="form-control" placeholder="0.00" step="0.01" min="0" /></div>
+          <div class="form-group"><label class="form-label">Rating</label><input type="number" id="modalRating" class="form-control" placeholder="4.5" step="0.1" min="0" max="5" /></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" id="modalSaveBtn" onclick="saveProduct()">Save Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal-overlay" id="deleteModal" style="display:none">
+    <div class="modal modal-sm">
+      <div class="modal-header"><h3>Confirm Delete</h3><button class="modal-close" onclick="closeDeleteModal()"><i class="fas fa-times"></i></button></div>
+      <div class="modal-body"><p>Are you sure you want to delete this product? This action cannot be undone.</p></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/js/dataset.js"></script>
+  <script>
+    async function loadNotifCount(){try{const r=await fetch('/api/notifications/unread-count');const d=await r.json();if(d.success){const b=document.getElementById('notifBadge');if(d.count>0){b.style.display='flex';b.textContent=d.count>99?'99+':d.count;}else{b.style.display='none';}}}catch(e){}}
+    loadNotifCount();setInterval(loadNotifCount,30000);
+  </script>
+</body>
+</html>
